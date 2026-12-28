@@ -12,7 +12,9 @@ import {
     Menu,
     X,
     Loader2,
-    PlusCircle
+    PlusCircle,
+    Bell,
+    Check
 } from "lucide-react"
 import { useState, useEffect } from "react"
 import api from "@/lib/api"
@@ -25,6 +27,47 @@ export default function DashboardLayout({
     const { user, isAuthenticated, isLoading, logout } = useAuth()
     const router = useRouter()
     const [isSidebarOpen, setIsSidebarOpen] = useState(true)
+    const [notifications, setNotifications] = useState<any[]>([])
+    const [isNotifOpen, setIsNotifOpen] = useState(false)
+
+    const fetchNotifications = async () => {
+        try {
+            const res = await api.get("/notifications")
+            if (res.data?.success) {
+                setNotifications(res.data.data)
+            }
+        } catch (err) {
+            console.error("Failed to fetch notifications", err)
+        }
+    }
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            fetchNotifications()
+            const interval = setInterval(fetchNotifications, 60000)
+            return () => clearInterval(interval)
+        }
+    }, [isAuthenticated])
+
+    const markAllRead = async () => {
+        try {
+            await api.post("/notifications/read-all")
+            setNotifications(prev => prev.map(n => ({ ...n, read: true })))
+        } catch (err) {
+            console.error("Failed to mark all as read", err)
+        }
+    }
+
+    const handleNotifClick = async (id: string) => {
+        try {
+            await api.patch(`/notifications/${id}/read`)
+            setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n))
+        } catch (err) {
+            console.error("Failed to mark notification as read", err)
+        }
+    }
+
+    const unreadCount = notifications.filter(n => !n.read).length
 
     // Enforce login
     useEffect(() => {
@@ -128,6 +171,65 @@ export default function DashboardLayout({
                     </button>
 
                     <div className="flex items-center gap-4">
+                        {/* Notifications Bell */}
+                        <div className="relative">
+                            <button
+                                onClick={() => {
+                                    setIsNotifOpen(!isNotifOpen)
+                                    if (!isNotifOpen) fetchNotifications()
+                                }}
+                                className="p-2.5 hover:bg-white/5 text-muted-foreground hover:text-white rounded-xl transition-all relative border border-white/5 bg-white/[0.01]"
+                            >
+                                <Bell className="w-5 h-5" />
+                                {unreadCount > 0 && (
+                                    <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-5 text-center leading-none border-2 border-background scale-95 shadow-lg shadow-red-500/20">
+                                        {unreadCount}
+                                    </span>
+                                )}
+                            </button>
+
+                            {/* Notifications Dropdown */}
+                            {isNotifOpen && (
+                                <div className="absolute right-0 mt-3 w-80 glass border border-white/10 rounded-2xl shadow-2xl p-4 z-50 text-white animate-in fade-in slide-in-from-top-2 duration-200">
+                                    <div className="flex items-center justify-between pb-3 border-b border-white/5 mb-3">
+                                        <h4 className="font-bold text-sm">Notifications</h4>
+                                        {unreadCount > 0 && (
+                                            <button
+                                                onClick={markAllRead}
+                                                className="text-[11px] text-blue-400 font-bold hover:underline"
+                                            >
+                                                Mark all read
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div className="max-h-64 overflow-y-auto space-y-2 pr-1 scrollbar-hide">
+                                        {notifications.length === 0 ? (
+                                            <p className="text-xs text-muted-foreground text-center py-6">No notifications yet.</p>
+                                        ) : (
+                                            notifications.map((notif) => (
+                                                <div
+                                                    key={notif.id}
+                                                    onClick={() => handleNotifClick(notif.id)}
+                                                    className={`p-3 rounded-xl border transition-all text-left cursor-pointer ${
+                                                        notif.read
+                                                            ? "bg-white/[0.01] border-white/5 text-muted-foreground"
+                                                            : "bg-blue-500/5 border-blue-500/10 text-white hover:bg-blue-500/10"
+                                                    }`}
+                                                >
+                                                    <div className="flex justify-between items-start gap-2">
+                                                        <h5 className="font-bold text-xs truncate max-w-[85%]">{notif.title}</h5>
+                                                        {!notif.read && <span className="w-2 h-2 rounded-full bg-blue-500 flex-shrink-0 mt-1" />}
+                                                    </div>
+                                                    <p className="text-[11px] text-muted-foreground mt-1 leading-normal">{notif.content}</p>
+                                                    <span className="text-[9px] text-muted-foreground/60 block mt-2">{new Date(notif.createdAt).toLocaleDateString()}</span>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
                         <div className="text-right hidden sm:block">
                             <p className="text-sm font-bold">{displayName}</p>
                             <p className="text-[11px] text-muted-foreground uppercase tracking-widest">{user.role}</p>

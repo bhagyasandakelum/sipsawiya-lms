@@ -88,7 +88,37 @@ export default function ClassDetailsPage({ params }: { params: Promise<{ id: str
     useEffect(() => {
         fetchClass()
         fetchAnnouncements()
-    }, [id])
+
+        // Log class access for student progress tracking
+        if (user && user.role === "STUDENT") {
+            api.post(`/classes/${id}/access`).catch(err => {
+                console.error("Failed to log class access", err)
+            })
+        }
+    }, [id, user])
+
+    const handleToggleComplete = async (materialId: string) => {
+        try {
+            const res = await api.post(`/materials/${materialId}/toggle-complete`)
+            if (res.data?.success) {
+                setClassData((prev: any) => {
+                    if (!prev) return prev
+                    const updatedSections = prev.sections.map((sec: any) => {
+                        const updatedMaterials = sec.materials.map((m: any) => {
+                            if (m.id === materialId) {
+                                return { ...m, completed: !m.completed }
+                            }
+                            return m
+                        })
+                        return { ...sec, materials: updatedMaterials }
+                    })
+                    return { ...prev, sections: updatedSections }
+                })
+            }
+        } catch (err) {
+            console.error("Failed to toggle completion", err)
+        }
+    }
 
     const fetchClass = async () => {
         try {
@@ -655,6 +685,30 @@ export default function ClassDetailsPage({ params }: { params: Promise<{ id: str
                         )}
                     </div>
 
+                    {/* Progress Bar (Student Only) */}
+                    {!isTeacher && (
+                        (() => {
+                            const total = classData.sections?.reduce((acc: number, sec: any) => acc + (sec.materials?.length || 0), 0) || 0
+                            const completed = classData.sections?.reduce((acc: number, sec: any) => {
+                                return acc + (sec.materials?.filter((m: any) => m.completed).length || 0)
+                            }, 0) || 0
+                            const percent = total > 0 ? Math.round((completed / total) * 100) : 0
+                            
+                            if (total === 0) return null
+                            return (
+                                <div className="glass p-6 rounded-2xl border border-white/5 bg-slate-900/10 space-y-3">
+                                    <div className="flex justify-between items-center text-sm">
+                                        <span className="font-bold text-white">Your Course Progress</span>
+                                        <span className="text-blue-400 font-bold">{completed} / {total} Lessons Completed ({percent}%)</span>
+                                    </div>
+                                    <div className="w-full bg-white/5 h-3 rounded-full overflow-hidden border border-white/5">
+                                        <div className="bg-gradient-to-r from-blue-500 to-indigo-500 h-full rounded-full transition-all duration-500" style={{ width: `${percent}%` }} />
+                                    </div>
+                                </div>
+                            )
+                        })()
+                    )}
+
                     {classData.sections?.length === 0 ? (
                         <div className="glass p-16 rounded-[2.5rem] text-center border-2 border-dashed border-white/5">
                             <BookOpen size={40} className="text-muted-foreground mx-auto mb-4 opacity-20" />
@@ -748,7 +802,19 @@ export default function ClassDetailsPage({ params }: { params: Promise<{ id: str
                                                 <div key={item.id} className="bg-white/[0.02] p-4 rounded-xl flex items-center justify-between border border-white/5 hover:bg-white/[0.05] transition-all gap-4 group">
                                                     
                                                     {/* Material Title and Info */}
-                                                    <div className="flex items-center gap-4 min-w-0">
+                                                    <div className="flex items-center gap-4 min-w-0 flex-1">
+                                                        {!isTeacher && (
+                                                            <button
+                                                                onClick={() => handleToggleComplete(item.id)}
+                                                                className={`w-6 h-6 rounded-lg border transition-all flex items-center justify-center flex-shrink-0 ${
+                                                                    item.completed
+                                                                        ? "bg-emerald-500 border-emerald-500 text-white"
+                                                                        : "border-white/20 hover:border-white/40 text-transparent"
+                                                                }`}
+                                                            >
+                                                                <Check size={12} className={item.completed ? "block" : "hidden"} />
+                                                            </button>
+                                                        )}
                                                         <div className={`w-10 h-10 rounded-lg flex-shrink-0 flex items-center justify-center ${
                                                             item.type === 'VIDEO' || item.type === 'YOUTUBE' ? 'bg-red-500/10 text-red-400' :
                                                             item.type === 'PRESENTATION' ? 'bg-orange-500/10 text-orange-400' :
