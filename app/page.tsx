@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
 import {
   GraduationCap, BookOpen, Video, Globe, ArrowRight, Users,
-  Target, Lightbulb, Heart, Star, ChevronLeft, ChevronRight, Sparkles
+  Target, Lightbulb, Heart, Star, ChevronLeft, ChevronRight, Sparkles,
+  Award, Atom, School
 } from 'lucide-react'
 import { motion, useInView } from 'framer-motion'
 import Navbar from '@/components/layout/Navbar'
@@ -74,6 +75,41 @@ const testimonials = [
     name: "Tharuka Bandara",
     role: "University Student",
     avatar: "T",
+  },
+]
+
+const educationPaths = [
+  {
+    title: 'O/L',
+    subtitle: 'Build a strong foundation',
+    icon: BookOpen,
+    iconBackground: 'bg-blue-500/15',
+    iconColor: 'text-blue-300',
+    subjects: ['Mathematics', 'Science', 'English', 'Sinhala', 'ICT'],
+  },
+  {
+    title: 'A/L',
+    subtitle: 'Prepare for your next big step',
+    icon: Atom,
+    iconBackground: 'bg-purple-500/15',
+    iconColor: 'text-purple-300',
+    subjects: ['Combined Mathematics', 'Physics', 'Chemistry', 'Biology', 'Commerce'],
+  },
+  {
+    title: 'Grade 5 Scholarship',
+    subtitle: 'Learn with confidence',
+    icon: Award,
+    iconBackground: 'bg-amber-500/15',
+    iconColor: 'text-amber-300',
+    subjects: ['Scholarship', 'Mathematics', 'Environment', 'Sinhala', 'English'],
+  },
+  {
+    title: 'Higher Education',
+    subtitle: 'Grow your knowledge and career',
+    icon: GraduationCap,
+    iconBackground: 'bg-cyan-500/15',
+    iconColor: 'text-cyan-300',
+    subjects: ['Computing', 'Business', 'Engineering', 'Languages', 'Professional Studies'],
   },
 ]
 
@@ -175,6 +211,57 @@ export default function Home() {
             Explore Classes
           </Link>
         </motion.div>
+      </section>
+
+      {/* ============================
+          EDUCATION PATHS
+          ============================ */}
+      <section className="relative z-10 py-20 section-gradient-blue" id="learning-paths">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-semibold text-cyan-300 mb-5 uppercase tracking-wider">
+                <School className="w-3.5 h-3.5" />
+                Find your learning path
+              </div>
+              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-4">
+                Learn at every <span className="text-gradient">stage</span>
+              </h2>
+              <p className="text-white/45 leading-relaxed">
+                Explore teachers by subject, from school exams to higher education. Choose a subject to find educators who teach it.
+              </p>
+            </div>
+            <Link
+              href="/teachers"
+              className="group inline-flex items-center gap-2 text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors"
+            >
+              Browse all teachers <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            {educationPaths.map((path) => (
+              <article key={path.title} className="glass rounded-2xl p-6 border border-white/5 card-hover">
+                <div className={`w-12 h-12 rounded-xl ${path.iconBackground} flex items-center justify-center mb-5`}>
+                  <path.icon className={`w-6 h-6 ${path.iconColor}`} />
+                </div>
+                <h3 className="text-xl font-bold text-white mb-1">{path.title}</h3>
+                <p className="text-sm text-white/40 mb-5">{path.subtitle}</p>
+                <div className="flex flex-wrap gap-2">
+                  {path.subjects.map((subject) => (
+                    <Link
+                      key={subject}
+                      href={`/teachers?search=${encodeURIComponent(subject)}`}
+                      className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white/65 hover:text-white hover:border-blue-400/40 hover:bg-blue-500/10 transition-colors"
+                    >
+                      {subject}
+                    </Link>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* ============================

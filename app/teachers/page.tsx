@@ -21,6 +21,12 @@ export default function TeachersPage() {
   const [totalPages, setTotalPages] = useState(1)
   const [total, setTotal] = useState(0)
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    setSearchQuery(params.get('search') || '')
+    setSpecialization(params.get('specialization') || '')
+  }, [])
+
   // Fetch specialization filter options
   useEffect(() => {
     const fetchSpecializations = async () => {
