@@ -21,12 +21,19 @@ export default function Navbar() {
   const { isAuthenticated, isLoading } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
 
+  const isLinkActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
+
   return (
     <motion.nav
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className={`relative z-50 mx-auto flex max-w-7xl items-center justify-between px-6 py-5 md:px-8 ${isHome ? 'border-b border-slate-100 bg-white/80 backdrop-blur-xl' : ''}`}
+      aria-label="Main navigation"
+      className={`relative z-50 flex max-w-7xl items-center justify-between ${
+        isHome
+          ? 'mx-4 mt-3 rounded-2xl border border-slate-100 bg-white/90 px-4 py-3 shadow-[0_12px_35px_-22px_rgba(15,23,42,0.28)] backdrop-blur-xl sm:mx-6 sm:px-5 md:mx-auto md:mt-5 md:w-[calc(100%_-_3rem)] md:rounded-full md:px-7'
+          : 'mx-auto px-6 py-5 md:px-8'
+      }`}
     >
       {/* Logo */}
       <Link href="/" className="flex items-center gap-2.5 group">
@@ -39,12 +46,13 @@ export default function Navbar() {
       {/* Desktop Nav Links */}
       <div className="hidden md:flex items-center gap-1">
         {navLinks.map((link) => {
-          const isActive = pathname === link.href || pathname.startsWith(link.href + '/')
+          const isActive = isLinkActive(link.href)
           return (
             <Link
               key={link.href}
               href={link.href}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+              aria-current={isActive ? 'page' : undefined}
+              className={`rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
                 isActive
                   ? isHome ? 'bg-blue-50 text-blue-800' : 'text-white bg-white/10'
                   : isHome ? 'text-slate-600 hover:bg-slate-50 hover:text-blue-800' : 'text-white/60 hover:text-white hover:bg-white/5'
@@ -59,7 +67,7 @@ export default function Navbar() {
       {/* Desktop Auth Buttons */}
       <div className="hidden md:flex items-center gap-3">
         {isLoading ? (
-          <div className="w-24 h-10 rounded-full bg-white/5 animate-pulse" />
+          <div className={`h-10 w-24 animate-pulse rounded-full ${isHome ? 'bg-slate-100' : 'bg-white/5'}`} />
         ) : isAuthenticated ? (
           <Link
             href="/dashboard"
@@ -88,8 +96,10 @@ export default function Navbar() {
       {/* Mobile Menu Button */}
       <button
         onClick={() => setMobileOpen(!mobileOpen)}
-        className={`rounded-lg p-2 transition-colors md:hidden ${isHome ? 'text-slate-700 hover:bg-slate-100' : 'text-white/70 hover:bg-white/5'}`}
-        aria-label="Toggle menu"
+        className={`rounded-lg p-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 md:hidden ${isHome ? 'text-slate-700 hover:bg-slate-100' : 'text-white/70 hover:bg-white/5'}`}
+        aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+        aria-controls="mobile-navigation"
+        aria-expanded={mobileOpen}
       >
         {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
       </button>
@@ -102,17 +112,19 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className={`absolute left-0 right-0 top-full z-50 mx-4 mt-2 rounded-2xl border p-4 md:hidden ${isHome ? 'border-slate-200 bg-white shadow-xl' : 'glass border-white/10'}`}
+            id="mobile-navigation"
+            className={`absolute left-0 right-0 top-full z-50 mx-2 mt-2 rounded-2xl border p-4 md:hidden ${isHome ? 'border-slate-200 bg-white shadow-xl' : 'glass border-white/10'}`}
           >
             <div className="flex flex-col gap-1">
               {navLinks.map((link) => {
-                const isActive = pathname === link.href
+                const isActive = isLinkActive(link.href)
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
-                    className={`px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`rounded-xl px-4 py-3 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
                       isActive
                         ? isHome ? 'bg-blue-50 text-blue-800' : 'text-white bg-white/10'
                         : isHome ? 'text-slate-600 hover:bg-slate-50 hover:text-blue-800' : 'text-white/60 hover:text-white hover:bg-white/5'
