@@ -1,20 +1,43 @@
 "use client"
 
 import Link from 'next/link'
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
-  GraduationCap, BookOpen, Video, Globe, ArrowRight, Users,
-  Target, Lightbulb, Heart, Star, ChevronLeft, ChevronRight, Sparkles,
-  Award, Atom, School
+  ArrowDownRight, ArrowRight, Award, BookOpen, Check, ChevronLeft,
+  ChevronRight, GraduationCap, Heart, Lightbulb, LockKeyhole, Play,
+  Quote, Sparkles, Star, Target, Users, Video, WandSparkles
 } from 'lucide-react'
-import { motion, useInView } from 'framer-motion'
+import { motion, useInView, type Variants } from 'framer-motion'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import api from '@/lib/api'
 
-/* ========================================
-   Animated Counter Component
-   ======================================== */
+type Stats = {
+  totalStudents: number
+  totalTeachers: number
+  totalClasses: number
+  totalEnrollments: number
+}
+
+type FeaturedTeacher = {
+  id: string
+  name: string
+  profilePicture?: string
+  qualification?: string
+  specialization?: string
+  classCount?: number
+  totalStudents?: number
+}
+
+type FeaturedClass = {
+  id: string
+  name: string
+  category?: string
+  thumbnail?: string
+  enrollmentCount?: number
+  teacher?: { name?: string }
+}
+
 function AnimatedCounter({ end, label, suffix = '' }: { end: number; label: string; suffix?: string }) {
   const [count, setCount] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
@@ -22,692 +45,386 @@ function AnimatedCounter({ end, label, suffix = '' }: { end: number; label: stri
 
   useEffect(() => {
     if (!isInView) return
-    const duration = 2000
-    const steps = 60
-    const increment = end / steps
-    let current = 0
-    const timer = setInterval(() => {
-      current += increment
-      if (current >= end) {
-        setCount(end)
-        clearInterval(timer)
-      } else {
-        setCount(Math.floor(current))
-      }
-    }, duration / steps)
-    return () => clearInterval(timer)
+    const duration = 1600
+    const startedAt = Date.now()
+    const timer = window.setInterval(() => {
+      const progress = Math.min((Date.now() - startedAt) / duration, 1)
+      setCount(Math.floor(end * (1 - Math.pow(1 - progress, 3))))
+      if (progress === 1) window.clearInterval(timer)
+    }, 24)
+    return () => window.clearInterval(timer)
   }, [isInView, end])
 
   return (
     <div ref={ref} className="text-center">
-      <div className="text-4xl md:text-5xl font-extrabold text-white mb-2">
+      <div className="mb-2 text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">
         {count.toLocaleString()}{suffix}
       </div>
-      <div className="text-sm text-white/50 font-medium uppercase tracking-wider">{label}</div>
+      <div className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 sm:text-sm">{label}</div>
     </div>
   )
 }
 
-/* ========================================
-   Testimonial Data
-   ======================================== */
 const testimonials = [
   {
-    quote: "Sipsawiya completely transformed how I study. The teachers are world-class and the materials are always organized perfectly.",
-    name: "Kasun Perera",
-    role: "A/L Student",
-    avatar: "K",
+    quote: 'The lessons are clear, and I can revisit them whenever I need. I feel much more confident going into my exams.',
+    name: 'Kasun Perera',
+    role: 'A/L student',
+    note: 'More confidence, every week',
+    image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43f?auto=format&fit=crop&w=160&q=80',
   },
   {
-    quote: "As a teacher, this platform gives me the tools to reach students beyond the classroom. Managing my classes has never been easier.",
-    name: "Dr. Anoma Silva",
-    role: "Physics Teacher",
-    avatar: "A",
+    quote: 'I finally found a learning routine that works for me. Great teachers and a really welcoming community.',
+    name: 'Nadeesha Fernando',
+    role: 'O/L student',
+    note: 'A routine that works',
+    image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80',
   },
   {
-    quote: "The structured learning approach and quality content helped me score top marks in my examinations. Highly recommended!",
-    name: "Nadeesha Fernando",
-    role: "O/L Student",
-    avatar: "N",
-  },
-  {
-    quote: "I love the flexibility. I can learn at my own pace and revisit materials whenever I need to. The platform is beautifully designed too.",
-    name: "Tharuka Bandara",
-    role: "University Student",
-    avatar: "T",
+    quote: 'The flexibility is a big help. I can learn at my own pace and keep all my class materials in one place.',
+    name: 'Tharuka Bandara',
+    role: 'University student',
+    note: 'Learning at my own pace',
+    image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=160&q=80',
   },
 ]
 
-const educationPaths = [
+const deliverables = [
   {
-    title: 'O/L',
-    subtitle: 'Build a strong foundation',
-    icon: BookOpen,
-    iconBackground: 'bg-blue-500/15',
-    iconColor: 'text-blue-300',
-    subjects: ['Mathematics', 'Science', 'English', 'Sinhala', 'ICT'],
+    icon: Video,
+    title: 'Better classrooms',
+    description: 'Join well-organized classes, access lessons and materials, and keep learning moving wherever you are.',
+    iconClass: 'bg-blue-100 text-blue-700',
   },
   {
-    title: 'A/L',
-    subtitle: 'Prepare for your next big step',
-    icon: Atom,
-    iconBackground: 'bg-purple-500/15',
-    iconColor: 'text-purple-300',
-    subjects: ['Combined Mathematics', 'Physics', 'Chemistry', 'Biology', 'Commerce'],
+    icon: LockKeyhole,
+    title: 'Security for learning',
+    description: 'Thoughtful account and class tools help students and teachers focus on what matters: learning.',
+    iconClass: 'bg-indigo-100 text-indigo-700',
   },
   {
-    title: 'Grade 5 Scholarship',
-    subtitle: 'Learn with confidence',
-    icon: Award,
-    iconBackground: 'bg-amber-500/15',
-    iconColor: 'text-amber-300',
-    subjects: ['Scholarship', 'Mathematics', 'Environment', 'Sinhala', 'English'],
-  },
-  {
-    title: 'Higher Education',
-    subtitle: 'Grow your knowledge and career',
-    icon: GraduationCap,
-    iconBackground: 'bg-cyan-500/15',
-    iconColor: 'text-cyan-300',
-    subjects: ['Computing', 'Business', 'Engineering', 'Languages', 'Professional Studies'],
+    icon: WandSparkles,
+    title: 'Education that fits you',
+    description: 'Find the right subject, teacher, and pace for your goals—from school foundations to higher studies.',
+    iconClass: 'bg-sky-100 text-sky-700',
   },
 ]
 
-/* ========================================
-   Homepage Component
-   ======================================== */
+const learningPaths = [
+  { title: 'O/L', label: 'Build a strong foundation', subjects: 'Maths · Science · English' },
+  { title: 'A/L', label: 'Get ready for your next step', subjects: 'Physics · Chemistry · Biology' },
+  { title: 'Scholarship', label: 'Learn with confidence', subjects: 'Scholarship · Maths · Sinhala' },
+  { title: 'Higher education', label: 'Grow your knowledge', subjects: 'Computing · Business · Engineering' },
+]
+
+const reveal: Variants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.55 } },
+}
+
 export default function Home() {
-  const [featuredClasses, setFeaturedClasses] = useState<any[]>([])
-  const [featuredTeachers, setFeaturedTeachers] = useState<any[]>([])
-  const [stats, setStats] = useState({ totalStudents: 0, totalTeachers: 0, totalClasses: 0, totalEnrollments: 0 })
+  const [featuredClasses, setFeaturedClasses] = useState<FeaturedClass[]>([])
+  const [featuredTeachers, setFeaturedTeachers] = useState<FeaturedTeacher[]>([])
+  const [stats, setStats] = useState<Stats>({
+    totalStudents: 0,
+    totalTeachers: 0,
+    totalClasses: 0,
+    totalEnrollments: 0,
+  })
   const [testimonialIndex, setTestimonialIndex] = useState(0)
 
   useEffect(() => {
     const fetchData = async () => {
-      try {
-        const [classRes, teacherRes, statsRes] = await Promise.allSettled([
-          api.get('/classes/featured'),
-          api.get('/teachers/featured'),
-          api.get('/stats/public'),
-        ])
-        if (classRes.status === 'fulfilled') setFeaturedClasses(classRes.value.data?.data || [])
-        if (teacherRes.status === 'fulfilled') setFeaturedTeachers(teacherRes.value.data?.data || [])
-        if (statsRes.status === 'fulfilled') setStats(statsRes.value.data?.data || stats)
-      } catch {
-        // Silently handle – homepage should still render
+      const [classRes, teacherRes, statsRes] = await Promise.allSettled([
+        api.get('/classes/featured'),
+        api.get('/teachers/featured'),
+        api.get('/stats/public'),
+      ])
+      if (classRes.status === 'fulfilled') setFeaturedClasses(classRes.value.data?.data || [])
+      if (teacherRes.status === 'fulfilled') setFeaturedTeachers(teacherRes.value.data?.data || [])
+      if (statsRes.status === 'fulfilled' && statsRes.value.data?.data) {
+        setStats((current) => ({ ...current, ...statsRes.value.data.data }))
       }
     }
-    fetchData()
+    void fetchData()
   }, [])
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: { opacity: 1, transition: { staggerChildren: 0.15 } },
+  const changeTestimonial = (direction: -1 | 1) => {
+    setTestimonialIndex((current) => (current + direction + testimonials.length) % testimonials.length)
   }
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } },
-  } as const
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-background text-foreground">
-      {/* Background Glows */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/20 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-600/20 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute top-[40%] right-[20%] w-[25%] h-[25%] bg-cyan-600/10 blur-[100px] rounded-full pointer-events-none" />
-
+    <div className="relative min-h-screen overflow-x-clip bg-white text-slate-900">
+      <div className="pointer-events-none absolute -top-32 left-[-10rem] h-[28rem] w-[28rem] rounded-full bg-blue-200/50 blur-3xl" />
+      <div className="pointer-events-none absolute right-[-12rem] top-[35rem] h-[30rem] w-[30rem] rounded-full bg-sky-100/70 blur-3xl" />
       <Navbar />
 
-      {/* ============================
-          HERO SECTION
-          ============================ */}
-      <section className="relative z-10 max-w-7xl mx-auto px-6 md:px-8 pt-16 md:pt-24 pb-24 flex flex-col items-center text-center">
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-blue-300 mb-8 shadow-sm"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          The future of learning is here
-        </motion.div>
-
-        <motion.h1
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-5xl sm:text-6xl md:text-8xl font-extrabold tracking-tighter mb-8 leading-[1.1] text-white"
-        >
-          Master Your Future with <br />
-          <span className="text-gradient">Sipsawiya LMS</span>
-        </motion.h1>
-
-        <motion.p
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="max-w-2xl text-base md:text-xl text-muted-foreground mb-12 leading-relaxed"
-        >
-          An open platform for independent learning. Empowering teachers and students worldwide
-          to connect, share knowledge, and achieve excellence without organizational boundaries.
-        </motion.p>
-
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="flex flex-col sm:flex-row gap-4"
-        >
-          <Link
-            href="/register"
-            className="group px-8 py-4 premium-gradient text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:scale-105 transition-all shadow-[0_8px_20px_rgba(59,130,246,0.3)]"
-          >
-            Get Started <ArrowRight className="group-hover:translate-x-1 transition-transform" />
-          </Link>
-          <Link
-            href="/classes"
-            className="px-8 py-4 glass text-white rounded-xl font-bold hover:bg-white/10 transition-all shadow-sm text-center"
-          >
-            Explore Classes
-          </Link>
-        </motion.div>
-      </section>
-
-      {/* ============================
-          EDUCATION PATHS
-          ============================ */}
-      <section className="relative z-10 py-20 section-gradient-blue" id="learning-paths">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-semibold text-cyan-300 mb-5 uppercase tracking-wider">
-                <School className="w-3.5 h-3.5" />
-                Find your learning path
+      <main>
+        <section className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 pb-20 pt-14 sm:px-8 md:pb-28 md:pt-20 lg:grid-cols-[1.05fr_.95fr] lg:gap-8">
+          <motion.div initial="hidden" animate="visible" variants={{ visible: { transition: { staggerChildren: 0.12 } } }}>
+            <motion.div variants={reveal} className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.13em] text-blue-800">
+              <Sparkles className="h-4 w-4" />
+              A brighter way to learn
+            </motion.div>
+            <motion.h1 variants={reveal} className="max-w-3xl text-5xl font-extrabold leading-[1.05] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[4.5rem]">
+              Good teachers.
+              <br />
+              <span className="text-blue-700">Great futures.</span>
+            </motion.h1>
+            <motion.p variants={reveal} className="mt-7 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
+              Find a class that inspires you, learn from teachers who care, and make progress at your own pace with Sipsawiya.
+            </motion.p>
+            <motion.div variants={reveal} className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <Link href="/classes" className="group inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-4 font-bold text-white shadow-lg shadow-blue-700/20 transition hover:-translate-y-0.5 hover:bg-blue-800">
+                Explore classes <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-4 font-bold text-slate-800 transition hover:border-blue-300 hover:bg-blue-50">
+                Start learning <ArrowDownRight className="h-4 w-4 text-blue-700" />
+              </Link>
+            </motion.div>
+            <motion.div variants={reveal} className="mt-9 flex items-center gap-3 text-sm text-slate-500">
+              <div className="flex -space-x-2">
+                {testimonials.map((person) => (
+                  <img key={person.name} src={person.image} alt="" className="h-9 w-9 rounded-full border-2 border-white object-cover" />
+                ))}
               </div>
-              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-4">
-                Learn at every <span className="text-gradient">stage</span>
-              </h2>
-              <p className="text-white/45 leading-relaxed">
-                Explore teachers by subject, from school exams to higher education. Choose a subject to find educators who teach it.
-              </p>
-            </div>
-            <Link
-              href="/teachers"
-              className="group inline-flex items-center gap-2 text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors"
-            >
-              Browse all teachers <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </div>
+              <span><strong className="text-slate-800">Made for every learner</strong> and every big goal.</span>
+            </motion.div>
+          </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-            {educationPaths.map((path) => (
-              <article key={path.title} className="glass rounded-2xl p-6 border border-white/5 card-hover">
-                <div className={`w-12 h-12 rounded-xl ${path.iconBackground} flex items-center justify-center mb-5`}>
-                  <path.icon className={`w-6 h-6 ${path.iconColor}`} />
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.25 }}
+            className="relative mx-auto w-full max-w-[34rem]"
+          >
+            <div className="absolute -left-7 top-16 h-28 w-28 rounded-full border-[18px] border-blue-100/80" />
+            <div className="absolute -right-4 bottom-12 h-20 w-20 rounded-3xl bg-sky-100 rotate-12" />
+            <div className="relative rounded-[2rem] border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-sky-100 p-5 shadow-[0_28px_90px_-40px_rgba(30,64,175,0.35)] sm:p-8">
+              <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-7">
+                <div className="mb-8 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-700 text-white"><GraduationCap className="h-6 w-6" /></div>
+                    <div><p className="font-bold text-slate-900">Your learning space</p><p className="text-xs text-slate-500">A little progress adds up</p></div>
+                  </div>
+                  <div className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">On track</div>
                 </div>
-                <h3 className="text-xl font-bold text-white mb-1">{path.title}</h3>
-                <p className="text-sm text-white/40 mb-5">{path.subtitle}</p>
-                <div className="flex flex-wrap gap-2">
-                  {path.subjects.map((subject) => (
-                    <Link
-                      key={subject}
-                      href={`/teachers?search=${encodeURIComponent(subject)}`}
-                      className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white/65 hover:text-white hover:border-blue-400/40 hover:bg-blue-500/10 transition-colors"
-                    >
-                      {subject}
-                    </Link>
-                  ))}
+                <div className="rounded-xl bg-blue-50/80 p-5">
+                  <div className="mb-5 flex items-start justify-between gap-3">
+                    <div><p className="text-xs font-bold uppercase tracking-wider text-blue-700">This week</p><p className="mt-1 text-xl font-extrabold text-slate-900">Keep your momentum</p></div>
+                    <div className="rounded-lg bg-white p-2 text-blue-700"><Target className="h-5 w-5" /></div>
+                  </div>
+                  <div className="flex items-end gap-2">
+                    {[38, 58, 46, 78, 64, 92, 72].map((height, index) => (
+                      <div key={index} className="flex-1 rounded-t-md bg-blue-600/20" style={{ height: `${height}px` }}>
+                        <div className="h-full rounded-t-md bg-blue-600" style={{ transform: `scaleY(${height / 100})`, transformOrigin: 'bottom' }} />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-3 flex justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                  </div>
                 </div>
-              </article>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div className="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
+                    <div className="rounded-lg bg-indigo-50 p-2 text-indigo-700"><BookOpen className="h-4 w-4" /></div>
+                    <div><p className="text-xs text-slate-500">Learn</p><p className="text-sm font-bold text-slate-900">Your way</p></div>
+                  </div>
+                  <div className="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
+                    <div className="rounded-lg bg-sky-50 p-2 text-sky-700"><Heart className="h-4 w-4" /></div>
+                    <div><p className="text-xs text-slate-500">Grow</p><p className="text-sm font-bold text-slate-900">Every day</p></div>
+                  </div>
+                </div>
+              </div>
+              <div className="absolute -bottom-5 -left-5 hidden items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-xl sm:flex">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><Check className="h-5 w-5" /></div>
+                <div><p className="text-xs text-slate-500">One step at a time</p><p className="text-sm font-bold text-slate-900">You’re doing great</p></div>
+              </div>
+              <div className="absolute -right-3 top-12 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-700 text-white shadow-lg shadow-blue-700/20 sm:-right-5"><Play className="ml-0.5 h-5 w-5 fill-current" /></div>
+            </div>
+          </motion.div>
+        </section>
+
+        <section className="border-y border-blue-100/80 bg-blue-50/60">
+          <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 sm:px-8 md:grid-cols-2 md:gap-16 md:py-20">
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-70px' }} variants={reveal}>
+              <div className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em] text-blue-700"><Target className="h-4 w-4" /> Our vision</div>
+              <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl">Make quality learning possible for everyone.</h2>
+              <p className="mt-5 max-w-xl leading-7 text-slate-600">We see a future where every learner can find exceptional teaching and the resources to reach their potential—wherever they are and wherever they’re starting from.</p>
+            </motion.div>
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-70px' }} variants={reveal} className="md:border-l md:border-blue-200 md:pl-12">
+              <div className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em] text-blue-700"><Lightbulb className="h-4 w-4" /> Our mission</div>
+              <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl">Bring students and great teachers closer.</h2>
+              <p className="mt-5 max-w-xl leading-7 text-slate-600">We build a welcoming, practical platform that helps independent teachers share what they know and helps students learn with confidence.</p>
+            </motion.div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-6 py-20 sm:px-8 md:py-24">
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={reveal} className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-blue-700">Meet the people behind your progress</p>
+                <h2 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Learn from inspiring teachers.</h2>
+              </div>
+              <Link href="/teachers" className="group inline-flex items-center gap-2 font-bold text-blue-700 hover:text-blue-900">Meet all teachers <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
+            </motion.div>
+            {featuredTeachers.length > 0 ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {featuredTeachers.slice(0, 3).map((teacher, index) => (
+                <motion.div key={teacher.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.08, duration: 0.45 }}>
+                  <Link href={`/teachers/${teacher.id}`} className="group block h-full rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-900/5">
+                    <div className="flex items-center gap-4">
+                      <div className="h-[4.25rem] w-[4.25rem] shrink-0 overflow-hidden rounded-2xl bg-blue-50">
+                        {teacher.profilePicture ? <img src={teacher.profilePicture} alt={teacher.name} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-blue-700"><GraduationCap className="h-8 w-8" /></div>}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-lg font-bold text-slate-900 group-hover:text-blue-700">{teacher.name}</h3>
+                        <p className="mt-1 line-clamp-1 text-sm text-slate-500">{teacher.qualification || 'Dedicated educator'}</p>
+                      </div>
+                    </div>
+                    <p className="mt-5 line-clamp-2 min-h-10 text-sm leading-6 text-slate-600">{teacher.specialization || 'Helping students build knowledge and confidence.'}</p>
+                    <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs font-semibold text-slate-500">
+                      <span className="inline-flex items-center gap-1.5"><BookOpen className="h-3.5 w-3.5 text-blue-600" />{teacher.classCount || 0} classes</span>
+                      <span className="inline-flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-blue-600" />{teacher.totalStudents || 0} learners</span>
+                    </div>
+                  </Link>
+                </motion.div>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-blue-200 bg-blue-50/60 px-6 py-8 text-center">
+                <p className="font-semibold text-slate-700">Our educators are ready to help you find your next step.</p>
+                <Link href="/teachers" className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:text-blue-900">Explore all teachers <ArrowRight className="h-4 w-4" /></Link>
+              </div>
+            )}
+        </section>
+
+        <section className="bg-slate-50">
+          <div className="mx-auto max-w-7xl px-6 py-20 sm:px-8 md:py-24">
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={reveal} className="mx-auto mb-12 max-w-2xl text-center">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-blue-700">What we deliver</p>
+              <h2 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">More than a place to study.</h2>
+              <p className="mt-4 leading-7 text-slate-600">Everything you need to connect with good teaching and keep making meaningful progress.</p>
+            </motion.div>
+            <div className="grid gap-5 md:grid-cols-3">
+              {deliverables.map((item, index) => (
+                <motion.article key={item.title} initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1, duration: 0.45 }} className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-900/5">
+                  <div className={`mb-6 flex h-12 w-12 items-center justify-center rounded-xl ${item.iconClass}`}><item.icon className="h-6 w-6" /></div>
+                  <h3 className="text-xl font-bold text-slate-950">{item.title}</h3>
+                  <p className="mt-3 leading-7 text-slate-600">{item.description}</p>
+                </motion.article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-6 py-20 sm:px-8 md:py-24">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={reveal} className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-blue-700">Find your next step</p>
+              <h2 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">A path for every ambition.</h2>
+            </div>
+            <Link href="/teachers" className="group inline-flex items-center gap-2 font-bold text-blue-700 hover:text-blue-900">Explore subjects <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
+          </motion.div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {learningPaths.map((path, index) => (
+              <motion.div key={path.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.07 }} className="group rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-5 transition hover:border-blue-300 hover:shadow-lg hover:shadow-blue-900/5">
+                <div className="mb-8 flex items-center justify-between">
+                  <span className="text-2xl font-extrabold tracking-tight text-blue-800">{path.title}</span>
+                  <ArrowRight className="h-5 w-5 text-blue-400 transition-transform group-hover:translate-x-1" />
+                </div>
+                <h3 className="font-bold text-slate-900">{path.label}</h3>
+                <p className="mt-2 text-xs leading-5 text-slate-500">{path.subjects}</p>
+              </motion.div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ============================
-          VISION SECTION
-          ============================ */}
-      <section className="relative z-10 py-24 section-gradient-blue">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.6 }}
-            className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center"
-          >
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-400 mb-6 uppercase tracking-wider">
-                <Target className="w-3.5 h-3.5" />
-                Our Vision
+        {featuredClasses.length > 0 && (
+          <section className="border-y border-slate-100 bg-white">
+            <div className="mx-auto max-w-7xl px-6 py-20 sm:px-8 md:py-24">
+              <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                <div><p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-blue-700">Start learning today</p><h2 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Popular classes.</h2></div>
+                <Link href="/classes" className="group inline-flex items-center gap-2 font-bold text-blue-700 hover:text-blue-900">Browse all classes <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
               </div>
-              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-6 leading-tight">
-                Democratizing Quality Education for{' '}
-                <span className="text-gradient">Everyone</span>
-              </h2>
-              <p className="text-white/50 text-lg leading-relaxed mb-6">
-                We envision a world where every student has access to exceptional teachers and learning
-                resources, regardless of location, background, or financial status. Sipsawiya bridges the
-                gap between knowledge seekers and knowledge providers.
-              </p>
-              <p className="text-white/40 leading-relaxed">
-                Through technology and human connection, we're building the largest independent learning
-                community where potential knows no boundaries.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                { icon: Globe, label: 'Global Access', desc: 'Learn from anywhere, anytime', color: 'blue' },
-                { icon: Users, label: 'Community', desc: 'Join thousands of learners', color: 'purple' },
-                { icon: Lightbulb, label: 'Innovation', desc: 'Cutting-edge learning tools', color: 'cyan' },
-                { icon: Heart, label: 'Passion', desc: 'Teachers who truly care', color: 'pink' },
-              ].map((item, i) => (
-                <motion.div
-                  key={item.label}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1, duration: 0.4 }}
-                  className="glass rounded-2xl p-6 card-hover text-center"
-                >
-                  <div className={`w-12 h-12 mx-auto mb-4 rounded-xl bg-${item.color}-500/20 flex items-center justify-center`}>
-                    <item.icon className={`w-6 h-6 text-${item.color}-400`} />
-                  </div>
-                  <h3 className="text-sm font-bold text-white mb-1">{item.label}</h3>
-                  <p className="text-xs text-white/40">{item.desc}</p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ============================
-          MISSION SECTION
-          ============================ */}
-      <section className="relative z-10 py-24">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-16"
-          >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-xs font-semibold text-purple-400 mb-6 uppercase tracking-wider">
-              <Lightbulb className="w-3.5 h-3.5" />
-              Our Mission
-            </div>
-            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-4">
-              Three Pillars of <span className="text-gradient-purple">Excellence</span>
-            </h2>
-            <p className="text-white/40 max-w-2xl mx-auto">
-              Our mission is built on three foundational pillars that drive everything we do.
-            </p>
-          </motion.div>
-
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: '-50px' }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-8"
-          >
-            <motion.div variants={itemVariants} className="p-8 glass rounded-3xl card-hover">
-              <div className="w-14 h-14 bg-blue-500/20 rounded-2xl flex items-center justify-center mb-6">
-                <BookOpen className="w-7 h-7 text-blue-400" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-3">Empower Teachers</h3>
-              <p className="text-white/40 leading-relaxed">
-                Give independent educators the tools they need to create, manage, and deliver
-                world-class learning experiences to students everywhere.
-              </p>
-            </motion.div>
-
-            <motion.div variants={itemVariants} className="p-8 glass rounded-3xl card-hover">
-              <div className="w-14 h-14 bg-purple-500/20 rounded-2xl flex items-center justify-center mb-6">
-                <Video className="w-7 h-7 text-purple-400" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-3">Inspire Students</h3>
-              <p className="text-white/40 leading-relaxed">
-                Provide students with engaging, flexible, and high-quality learning resources
-                that adapt to their pace and style of learning.
-              </p>
-            </motion.div>
-
-            <motion.div variants={itemVariants} className="p-8 glass rounded-3xl card-hover">
-              <div className="w-14 h-14 bg-emerald-500/20 rounded-2xl flex items-center justify-center mb-6">
-                <Globe className="w-7 h-7 text-emerald-400" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-3">Break Barriers</h3>
-              <p className="text-white/40 leading-relaxed">
-                Remove geographical and institutional boundaries to create an inclusive
-                learning ecosystem accessible to all.
-              </p>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ============================
-          FEATURED CLASSES
-          ============================ */}
-      {featuredClasses.length > 0 && (
-        <section className="relative z-10 py-24 section-gradient-purple">
-          <div className="max-w-7xl mx-auto px-6 md:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.5 }}
-              className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12"
-            >
-              <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-400 mb-4 uppercase tracking-wider">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  Popular Classes
-                </div>
-                <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white">
-                  Featured <span className="text-gradient">Classes</span>
-                </h2>
-              </div>
-              <Link
-                href="/classes"
-                className="group flex items-center gap-2 text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors"
-              >
-                View All Classes <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </motion.div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {featuredClasses.slice(0, 6).map((cls, i) => (
-                <motion.div
-                  key={cls.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1, duration: 0.4 }}
-                >
-                  <Link
-                    href={`/classes/${cls.id}`}
-                    className="group block glass rounded-2xl overflow-hidden card-hover border border-white/5 hover:border-white/10"
-                  >
-                    <div className="h-44 bg-gradient-to-br from-blue-900/40 to-purple-900/40 relative overflow-hidden">
-                      {cls.thumbnail ? (
-                        <img src={cls.thumbnail} alt={cls.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <BookOpen className="w-12 h-12 text-white/10" />
-                        </div>
-                      )}
-                      <div className="absolute top-3 left-3 flex gap-2">
-                        {cls.category && (
-                          <span className="px-2.5 py-1 bg-blue-500/80 text-white rounded-lg text-[10px] font-bold uppercase backdrop-blur-sm">
-                            {cls.category}
-                          </span>
-                        )}
-                        {cls.difficulty && (
-                          <span className="px-2.5 py-1 bg-purple-500/80 text-white rounded-lg text-[10px] font-bold uppercase backdrop-blur-sm">
-                            {cls.difficulty}
-                          </span>
-                        )}
-                      </div>
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {featuredClasses.slice(0, 3).map((cls) => (
+                  <Link key={cls.id} href={`/classes/${cls.id}`} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/5">
+                    <div className="relative h-44 overflow-hidden bg-gradient-to-br from-blue-100 to-sky-50">
+                      {cls.thumbnail ? <img src={cls.thumbnail} alt={cls.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-blue-300"><BookOpen className="h-12 w-12" /></div>}
+                      {cls.category && <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-800">{cls.category}</span>}
                     </div>
                     <div className="p-5">
-                      <h3 className="text-lg font-bold text-white mb-2 group-hover:text-blue-400 transition-colors line-clamp-1">
-                        {cls.name}
-                      </h3>
-                      <div className="flex items-center gap-2 text-sm text-white/40 mb-4">
-                        <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-white/60">
-                          {cls.teacher?.name?.[0] || 'T'}
-                        </div>
-                        <span>{cls.teacher?.name || 'Unknown Teacher'}</span>
-                      </div>
-                      <div className="flex items-center justify-between text-xs text-white/30 pt-3 border-t border-white/5">
-                        <span className="flex items-center gap-1.5">
-                          <Users className="w-3.5 h-3.5" /> {cls.enrollmentCount || 0} students
-                        </span>
-                        <span className="text-blue-400 font-medium group-hover:underline">View Details →</span>
-                      </div>
+                      <h3 className="line-clamp-1 text-lg font-bold text-slate-900 group-hover:text-blue-700">{cls.name}</h3>
+                      <p className="mt-2 text-sm text-slate-500">with {cls.teacher?.name || 'Sipsawiya teacher'}</p>
+                      <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs font-semibold text-slate-500"><span>{cls.enrollmentCount || 0} learners</span><span className="text-blue-700">View class →</span></div>
                     </div>
                   </Link>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ============================
-          FEATURED TEACHERS
-          ============================ */}
-      {featuredTeachers.length > 0 && (
-        <section className="relative z-10 py-24">
-          <div className="max-w-7xl mx-auto px-6 md:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.5 }}
-              className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12"
-            >
-              <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-xs font-semibold text-purple-400 mb-4 uppercase tracking-wider">
-                  <GraduationCap className="w-3.5 h-3.5" />
-                  Expert Educators
-                </div>
-                <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white">
-                  Meet Our <span className="text-gradient-purple">Teachers</span>
-                </h2>
+                ))}
               </div>
-              <Link
-                href="/teachers"
-                className="group flex items-center gap-2 text-sm font-medium text-purple-400 hover:text-purple-300 transition-colors"
-              >
-                View All Teachers <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
+            </div>
+          </section>
+        )}
+
+        <section className="bg-blue-50/70">
+          <div className="mx-auto max-w-7xl px-6 py-16 sm:px-8 md:py-20">
+            <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-10 text-center">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-blue-700">Growing together</p>
+              <h2 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">A community making progress.</h2>
             </motion.div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {featuredTeachers.slice(0, 6).map((teacher, i) => (
-                <motion.div
-                  key={teacher.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1, duration: 0.4 }}
-                >
-                  <Link
-                    href={`/teachers/${teacher.id}`}
-                    className="group block glass rounded-2xl p-6 card-hover border border-white/5 hover:border-white/10"
-                  >
-                    <div className="flex items-center gap-4 mb-4">
-                      <div className="w-16 h-16 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center border border-white/10 shrink-0">
-                        {teacher.profilePicture ? (
-                          <img src={teacher.profilePicture} alt={teacher.name} className="w-full h-full object-cover" />
-                        ) : (
-                          <GraduationCap className="w-8 h-8 text-blue-400/50" />
-                        )}
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-bold text-white group-hover:text-blue-400 transition-colors">
-                          {teacher.name}
-                        </h3>
-                        <p className="text-sm text-blue-400/70">{teacher.qualification || 'Expert Educator'}</p>
-                      </div>
-                    </div>
-                    {teacher.specialization && (
-                      <p className="text-xs text-white/40 mb-4 line-clamp-2">{teacher.specialization}</p>
-                    )}
-                    <div className="flex items-center gap-4 pt-4 border-t border-white/5 text-xs text-white/30">
-                      <span className="flex items-center gap-1.5">
-                        <BookOpen className="w-3.5 h-3.5" /> {teacher.classCount} classes
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <Users className="w-3.5 h-3.5" /> {teacher.totalStudents} students
-                      </span>
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ============================
-          STATISTICS SECTION
-          ============================ */}
-      <section className="relative z-10 py-24">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.5 }}
-            className="glass rounded-3xl p-12 md:p-16 border border-white/5"
-          >
-            <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white mb-3">
-                Trusted by <span className="text-gradient">Thousands</span>
-              </h2>
-              <p className="text-white/40 text-sm">Our growing community of learners and educators</p>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div className="grid grid-cols-2 gap-y-10 rounded-3xl border border-blue-100 bg-white px-5 py-10 shadow-sm md:grid-cols-4 md:py-12">
               <AnimatedCounter end={stats.totalStudents || 150} label="Students" suffix="+" />
               <AnimatedCounter end={stats.totalTeachers || 25} label="Teachers" suffix="+" />
               <AnimatedCounter end={stats.totalClasses || 50} label="Classes" suffix="+" />
               <AnimatedCounter end={stats.totalEnrollments || 500} label="Enrollments" suffix="+" />
             </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ============================
-          TESTIMONIALS SECTION
-          ============================ */}
-      <section className="relative z-10 py-24 section-gradient-blue">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-12"
-          >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-xs font-semibold text-yellow-400 mb-6 uppercase tracking-wider">
-              <Star className="w-3.5 h-3.5" />
-              Testimonials
-            </div>
-            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-4">
-              What Our Community <span className="text-gradient">Says</span>
-            </h2>
-          </motion.div>
-
-          <div className="relative max-w-4xl mx-auto">
-            <div className="overflow-hidden">
-              <motion.div
-                key={testimonialIndex}
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -50 }}
-                transition={{ duration: 0.4 }}
-                className="glass rounded-3xl p-8 md:p-12 text-center border border-white/5"
-              >
-                <div className="flex justify-center gap-1 mb-6">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 text-yellow-400 fill-yellow-400" />
-                  ))}
-                </div>
-                <p className="text-lg md:text-xl text-white/70 leading-relaxed mb-8 italic">
-                  &ldquo;{testimonials[testimonialIndex].quote}&rdquo;
-                </p>
-                <div className="flex items-center justify-center gap-4">
-                  <div className="w-12 h-12 rounded-full premium-gradient flex items-center justify-center text-white font-bold text-lg">
-                    {testimonials[testimonialIndex].avatar}
-                  </div>
-                  <div className="text-left">
-                    <div className="font-bold text-white">{testimonials[testimonialIndex].name}</div>
-                    <div className="text-sm text-white/40">{testimonials[testimonialIndex].role}</div>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Navigation Dots and Arrows */}
-            <div className="flex items-center justify-center gap-6 mt-8">
-              <button
-                onClick={() => setTestimonialIndex((prev) => (prev === 0 ? testimonials.length - 1 : prev - 1))}
-                className="w-10 h-10 rounded-full glass flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-all"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <div className="flex gap-2">
-                {testimonials.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setTestimonialIndex(i)}
-                    className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-                      i === testimonialIndex ? 'bg-blue-400 w-8' : 'bg-white/20 hover:bg-white/40'
-                    }`}
-                  />
-                ))}
-              </div>
-              <button
-                onClick={() => setTestimonialIndex((prev) => (prev === testimonials.length - 1 ? 0 : prev + 1))}
-                className="w-10 h-10 rounded-full glass flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-all"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ============================
-          CALL TO ACTION
-          ============================ */}
-      <section className="relative z-10 py-24">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.5 }}
-            className="relative overflow-hidden rounded-3xl p-12 md:p-20 text-center"
-          >
-            {/* CTA Background */}
-            <div className="absolute inset-0 premium-gradient opacity-90" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.1),transparent_60%)]" />
+        <section className="mx-auto max-w-7xl px-6 py-20 sm:px-8 md:py-24">
+          <div className="grid items-center gap-12 lg:grid-cols-[.8fr_1.2fr]">
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={reveal}>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-blue-700">Notes from our learners</p>
+              <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl">Small wins. Big possibilities.</h2>
+              <p className="mt-4 max-w-md leading-7 text-slate-600">Hear how students are finding their rhythm, building confidence, and moving closer to their goals.</p>
+              <div className="mt-8 flex items-center gap-3">
+                <button onClick={() => changeTestimonial(-1)} aria-label="Previous student story" className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"><ChevronLeft className="h-5 w-5" /></button>
+                <button onClick={() => changeTestimonial(1)} aria-label="Next student story" className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"><ChevronRight className="h-5 w-5" /></button>
+                <span className="ml-2 text-sm font-semibold text-slate-500">{String(testimonialIndex + 1).padStart(2, '0')} / {String(testimonials.length).padStart(2, '0')}</span>
+              </div>
+            </motion.div>
+            <motion.article key={testimonialIndex} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35 }} className="relative rounded-3xl border border-blue-100 bg-gradient-to-br from-white to-blue-50 p-7 shadow-[0_20px_65px_-45px_rgba(30,64,175,0.4)] sm:p-10">
+              <Quote className="absolute right-7 top-7 h-10 w-10 text-blue-100 sm:right-10 sm:top-10" />
+              <div className="mb-6 flex gap-1 text-amber-400">{[0, 1, 2, 3, 4].map((star) => <Star key={star} className="h-4 w-4 fill-current" />)}</div>
+              <p className="relative max-w-2xl text-xl font-semibold leading-9 text-slate-800 sm:text-2xl">“{testimonials[testimonialIndex].quote}”</p>
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-blue-100 pt-6">
+                <div className="flex items-center gap-3">
+                  <img src={testimonials[testimonialIndex].image} alt={testimonials[testimonialIndex].name} className="h-12 w-12 rounded-full object-cover ring-4 ring-white" />
+                  <div><p className="font-bold text-slate-900">{testimonials[testimonialIndex].name}</p><p className="text-sm text-slate-500">{testimonials[testimonialIndex].role}</p></div>
+                </div>
+                <span className="rounded-full bg-blue-100/80 px-3 py-1.5 text-xs font-bold text-blue-800">{testimonials[testimonialIndex].note}</span>
+              </div>
+            </motion.article>
+          </div>
+        </section>
 
-            <div className="relative z-10">
-              <h2 className="text-4xl md:text-6xl font-extrabold tracking-tighter text-white mb-6 leading-tight">
-                Start Your Learning<br />Journey Today
-              </h2>
-              <p className="text-lg text-white/70 max-w-xl mx-auto mb-10">
-                Join thousands of students and teachers on Sipsawiya. Create your free account
-                and unlock access to world-class educational content.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link
-                  href="/register"
-                  className="group px-8 py-4 bg-white text-gray-900 rounded-xl font-bold flex items-center justify-center gap-2 hover:scale-105 transition-all shadow-2xl"
-                >
-                  Create Free Account <ArrowRight className="group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <Link
-                  href="/classes"
-                  className="px-8 py-4 bg-white/10 backdrop-blur-sm border border-white/20 text-white rounded-xl font-bold hover:bg-white/20 transition-all text-center"
-                >
-                  Browse Classes
-                </Link>
+        <section className="px-6 pb-20 sm:px-8 md:pb-24">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-blue-800 px-7 py-14 text-center text-white sm:px-14 md:py-20">
+            <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border-[50px] border-white/5" />
+            <div className="pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-blue-600/60 blur-3xl" />
+            <div className="relative">
+              <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10"><Award className="h-6 w-6" /></div>
+              <h2 className="mx-auto max-w-2xl text-3xl font-extrabold tracking-tight sm:text-5xl">Your next chapter starts with one lesson.</h2>
+              <p className="mx-auto mt-5 max-w-xl leading-7 text-blue-100">Meet a great teacher, discover a new subject, and take your next step with Sipsawiya.</p>
+              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                <Link href="/register" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-4 font-bold text-blue-800 transition hover:-translate-y-0.5 hover:bg-blue-50">Create your free account <ArrowRight className="h-4 w-4" /></Link>
+                <Link href="/teachers" className="inline-flex items-center justify-center rounded-xl border border-white/25 px-6 py-4 font-bold text-white transition hover:bg-white/10">Find a teacher</Link>
               </div>
             </div>
           </motion.div>
-        </div>
-      </section>
-
-      <Footer />
+        </section>
+      </main>
+      <Footer variant="light" />
     </div>
   )
 }
