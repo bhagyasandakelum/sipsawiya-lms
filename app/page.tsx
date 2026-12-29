@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowDownRight, ArrowRight, Award, BookOpen, Check, ChevronLeft,
-  ChevronRight, GraduationCap, Heart, Lightbulb, LockKeyhole, Play,
+  ArrowDownRight, ArrowRight, Award, BookOpen, ChevronLeft,
+  ChevronRight, GraduationCap, Lightbulb, LockKeyhole,
   Quote, Sparkles, Star, Target, Users, Video, WandSparkles
 } from 'lucide-react'
 import { motion, useInView, type Variants } from 'framer-motion'
@@ -160,7 +160,7 @@ export default function Home() {
       <Navbar />
 
       <main>
-        <section className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 pb-20 pt-14 sm:px-8 md:pb-28 md:pt-20 lg:grid-cols-[1.05fr_.95fr] lg:gap-8">
+        <section className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 pb-20 pt-14 sm:px-8 md:grid-cols-[1.05fr_.95fr] md:gap-8 md:pb-28 md:pt-20">
           <motion.div initial="hidden" animate="visible" variants={{ visible: { transition: { staggerChildren: 0.12 } } }}>
             <motion.div variants={reveal} className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.13em] text-blue-800">
               <Sparkles className="h-4 w-4" />
@@ -196,51 +196,25 @@ export default function Home() {
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.25 }}
-            className="relative mx-auto w-full max-w-[34rem]"
+            className="relative mx-auto w-full max-w-[34rem] px-3 pb-5 pt-4 sm:px-7"
           >
-            <div className="absolute -left-7 top-16 h-28 w-28 rounded-full border-[18px] border-blue-100/80" />
-            <div className="absolute -right-4 bottom-12 h-20 w-20 rounded-3xl bg-sky-100 rotate-12" />
-            <div className="relative rounded-[2rem] border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-sky-100 p-5 shadow-[0_28px_90px_-40px_rgba(30,64,175,0.35)] sm:p-8">
-              <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-7">
-                <div className="mb-8 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-700 text-white"><GraduationCap className="h-6 w-6" /></div>
-                    <div><p className="font-bold text-slate-900">Your learning space</p><p className="text-xs text-slate-500">A little progress adds up</p></div>
-                  </div>
-                  <div className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">On track</div>
-                </div>
-                <div className="rounded-xl bg-blue-50/80 p-5">
-                  <div className="mb-5 flex items-start justify-between gap-3">
-                    <div><p className="text-xs font-bold uppercase tracking-wider text-blue-700">This week</p><p className="mt-1 text-xl font-extrabold text-slate-900">Keep your momentum</p></div>
-                    <div className="rounded-lg bg-white p-2 text-blue-700"><Target className="h-5 w-5" /></div>
-                  </div>
-                  <div className="flex items-end gap-2">
-                    {[38, 58, 46, 78, 64, 92, 72].map((height, index) => (
-                      <div key={index} className="flex-1 rounded-t-md bg-blue-600/20" style={{ height: `${height}px` }}>
-                        <div className="h-full rounded-t-md bg-blue-600" style={{ transform: `scaleY(${height / 100})`, transformOrigin: 'bottom' }} />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-3 flex justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-                  </div>
-                </div>
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
-                    <div className="rounded-lg bg-indigo-50 p-2 text-indigo-700"><BookOpen className="h-4 w-4" /></div>
-                    <div><p className="text-xs text-slate-500">Learn</p><p className="text-sm font-bold text-slate-900">Your way</p></div>
-                  </div>
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
-                    <div className="rounded-lg bg-sky-50 p-2 text-sky-700"><Heart className="h-4 w-4" /></div>
-                    <div><p className="text-xs text-slate-500">Grow</p><p className="text-sm font-bold text-slate-900">Every day</p></div>
-                  </div>
-                </div>
-              </div>
-              <div className="absolute -bottom-5 -left-5 hidden items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-xl sm:flex">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><Check className="h-5 w-5" /></div>
-                <div><p className="text-xs text-slate-500">One step at a time</p><p className="text-sm font-bold text-slate-900">You’re doing great</p></div>
-              </div>
-              <div className="absolute -right-3 top-12 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-700 text-white shadow-lg shadow-blue-700/20 sm:-right-5"><Play className="ml-0.5 h-5 w-5 fill-current" /></div>
+            <div className="absolute inset-x-8 bottom-3 top-6 rounded-[46%_42%_38%_45%] bg-gradient-to-br from-blue-100 via-sky-100 to-indigo-100 rotate-[-5deg]" />
+            <div className="absolute -left-1 top-16 h-20 w-20 rounded-full border-[13px] border-blue-200/70 sm:-left-3 sm:h-24 sm:w-24" />
+            <div className="absolute -right-1 bottom-14 h-16 w-16 rounded-full bg-sky-200/70 sm:-right-2 sm:h-20 sm:w-20" />
+            <div className="relative aspect-[4/4.3] overflow-hidden rounded-[46%_44%_36%_44%] border-[7px] border-white shadow-[0_28px_90px_-38px_rgba(30,64,175,0.42)] sm:border-[10px]">
+              <img
+                src="https://images.unsplash.com/photo-1649768453000-07c369a51b36?auto=format&fit=crop&w=1200&q=85"
+                alt="Smiling student holding notebooks and wearing a backpack"
+                className="h-full w-full object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-blue-950/25 via-transparent to-transparent" />
+            </div>
+            <div className="absolute bottom-1 left-0 flex items-center gap-3 rounded-2xl border border-blue-100 bg-white px-4 py-3 shadow-xl sm:bottom-0 sm:left-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-800"><BookOpen className="h-5 w-5" /></div>
+              <div><p className="text-xs font-medium text-slate-500">Curious minds</p><p className="text-sm font-bold text-slate-900">Bright futures</p></div>
+            </div>
+            <div className="absolute right-0 top-7 rounded-full border border-blue-100 bg-white/95 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-blue-800 shadow-lg sm:right-2 sm:top-10">
+              Learn. Grow. Shine.
             </div>
           </motion.div>
         </section>
