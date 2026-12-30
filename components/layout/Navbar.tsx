@@ -31,7 +31,7 @@ export default function Navbar() {
       aria-label="Main navigation"
       className={`relative z-50 flex max-w-7xl items-center justify-between ${
         isHome
-          ? 'mx-4 mt-3 rounded-2xl border border-slate-100 bg-white/90 px-4 py-3 shadow-[0_12px_35px_-22px_rgba(15,23,42,0.28)] backdrop-blur-xl sm:mx-6 sm:px-5 md:mx-auto md:mt-5 md:w-[calc(100%_-_3rem)] md:rounded-full md:px-7'
+          ? 'mx-4 mt-0 rounded-2xl border border-slate-100 bg-white/90 px-4 py-3 shadow-[0_12px_35px_-22px_rgba(15,23,42,0.28)] backdrop-blur-xl sm:mx-6 sm:px-5 md:mx-auto md:mt-0 md:w-[calc(100%_-_3rem)] md:rounded-full md:px-7'
           : 'mx-auto px-6 py-5 md:px-8'
       }`}
     >
